@@ -2,16 +2,12 @@
 
 LPIPS (Learned Perceptual Image Patch Similarity) implementation in Flax NNX, with weights that exactly match the official PyTorch implementation.
 
+**No PyTorch dependency at runtime** - VGG16 weights are loaded from HuggingFace safetensors, LPIPS linear weights are bundled with the package.
+
 ## Installation
 
 ```bash
-# Using uv
 uv add lpips-nnx
-
-# Or install from source
-git clone https://github.com/yourusername/lpips-nnx.git
-cd lpips-nnx
-uv sync
 ```
 
 ## Usage
@@ -21,7 +17,7 @@ import flax.nnx as nnx
 import jax.numpy as jnp
 from lpips_nnx import LPIPS
 
-# Initialize LPIPS (downloads weights on first use)
+# Initialize LPIPS (downloads VGG16 weights on first use, ~553MB cached)
 lpips = LPIPS(rngs=nnx.Rngs(0))
 
 # Create sample images (NHWC format, values in [-1, 1])
@@ -53,57 +49,28 @@ import jax
 def compute_lpips(x, y):
     return lpips(x, y)
 
-# First call compiles, subsequent calls are fast
 distance = compute_lpips(x, y)
 ```
 
-## Features
+## Dependencies
 
-- **Exact weight matching**: Produces identical outputs to the PyTorch reference implementation
-- **Pure JAX/Flax NNX**: No PyTorch dependency at runtime
-- **Automatic weight download**: Weights are downloaded and cached on first use
-- **JIT compatible**: Works with `jax.jit` for fast inference
+**Runtime** (lightweight):
+- `jax`, `jaxlib`, `flax`
+- `safetensors` - for loading VGG16 weights
+- `requests` - for downloading weights
 
-## API Reference
+**Development only**:
+- `torch`, `torchvision`, `lpips` - for comparison tests
 
-### LPIPS
+## Acknowledgments
 
-```python
-class LPIPS(nnx.Module):
-    def __init__(self, *, rngs: nnx.Rngs):
-        """Initialize LPIPS module.
+- LPIPS weights from [Richard Zhang et al.](https://github.com/richzhang/PerceptualSimilarity) (BSD-2-Clause)
+- VGG16 weights from [timm](https://huggingface.co/timm/vgg16.tv_in1k) (BSD-3-Clause)
 
-        Args:
-            rngs: Random number generators for initialization.
-        """
+## References
 
-    def __call__(
-        self,
-        x: jnp.ndarray,
-        y: jnp.ndarray,
-        normalize: bool = False,
-    ) -> jnp.ndarray:
-        """Compute LPIPS distance between two images.
-
-        Args:
-            x: First image tensor in NHWC format.
-            y: Second image tensor in NHWC format.
-            normalize: If True, scale inputs from [0, 1] to [-1, 1].
-
-        Returns:
-            LPIPS distance tensor of shape (N, 1, 1, 1).
-        """
-```
-
-## Testing
-
-Run tests to verify the implementation matches PyTorch:
-
-```bash
-uv sync --extra dev
-uv run pytest tests/ -v
-```
+Zhang, R., Isola, P., Efros, A. A., Shechtman, E., & Wang, O. (2018). The Unreasonable Effectiveness of Deep Features as a Perceptual Metric. CVPR.
 
 ## License
 
-MIT
+MIT (see LICENSE for third-party attributions)

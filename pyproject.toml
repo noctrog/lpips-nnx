@@ -9,6 +9,7 @@ dependencies = [
     "jaxlib",
     "flax>=0.10",
     "requests",
+    "safetensors>=0.7.0",
 ]
 
 [project.optional-dependencies]
